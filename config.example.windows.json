@@ -10,6 +10,15 @@
       "minAge": "2h",
       "deleteMode": "trash",
       "recursive": false
+    },
+    {
+      "name": "old-archives",
+      "enabled": true,
+      "folders": ["C:/Users/you/Downloads", "C:/Users/you/Desktop"],
+      "extensions": [".zip", ".7z"],
+      "minAge": "720h",
+      "deleteMode": "permanent",
+      "recursive": true
     }
   ]
 }
