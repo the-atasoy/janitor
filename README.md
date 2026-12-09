@@ -4,7 +4,7 @@ Janitor is a small Go background app that periodically removes old files from co
 
 ## Usage
 
-Place the executable in a user-writable folder (for example `C:\Tools\janitor` or `~/bin`) and run it once. On first run it creates `appsettings.json` beside the executable, registers autostart, and starts the scheduler. Edit the generated config to select the folders and file types to clean.
+Place the executable in a user-writable folder (for example `C:\Tools\janitor` or `~/bin`) and create `config.json` beside it. Copy `config.example.json` from the repository as a starting point, then edit its absolute folder paths before running Janitor. Janitor never creates or overwrites the config file.
 
 ```text
 janitor                 Start in the background and install autostart
@@ -15,9 +15,9 @@ janitor --uninstall     Remove autostart and stop a running instance
 janitor --version       Print the version
 ```
 
-`--dry-run` can be combined with `--once`. A first-run example uses the user's `Downloads` directory, but Janitor never expands paths in a configuration at runtime. The app checks for configuration changes every 60 seconds; a valid change updates the schedule, while an invalid one is logged and the previous configuration remains active.
+`--dry-run` can be combined with `--once`. The example config uses a Downloads folder, but Janitor never expands paths in a configuration at runtime. The app checks for configuration changes every 60 seconds; a valid change updates the schedule, while an invalid one is logged and the previous configuration remains active.
 
-Logs are written to `janitor.log` beside the executable and rotated at 1 MB with three backups. If that directory or the config cannot be created, Janitor writes a startup explanation to `os.TempDir()/janitor-startup-error.log` and exits.
+Logs are written to `janitor.log` beside the executable and rotated at 1 MB with three backups. If the log cannot be created, Janitor writes a startup explanation to `os.TempDir()/janitor-startup-error.log` and exits. If `config.json` is missing or invalid, the error is logged and Janitor exits without changing any config file.
 
 ## Configuration
 
@@ -69,7 +69,7 @@ Run `janitor --uninstall`. This removes the login autostart entry and requests t
 - The executable path is stored in the autostart entry. If you move it, run it once from its new location to update that entry.
 - There is no automatic restart if the process is killed; it returns at the next login.
 - The executable must be in a user-writable folder, not `Program Files` or another protected location, because it writes its config and log beside itself.
-- To update, replace only the executable. Do not overwrite `appsettings.json`.
+- To update, replace only the executable. Keep your user-created `config.json`; the example `config.example.json` is only a starting point.
 - The binary is unsigned. Corporate endpoint security may flag an unsigned binary that registers itself for autostart.
 - Trash mode leaves files recoverable. For sensitive files (including CyberArk `.rdp` files that may contain session data), `permanent` is safer.
 - Absolute folder paths make a configuration non-portable between operating systems.

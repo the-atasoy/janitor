@@ -67,7 +67,7 @@ func main() {
 	}
 	defer os.Remove(filepath.Join(appDir, "janitor.pid"))
 
-	configPath := filepath.Join(appDir, "appsettings.json")
+	configPath := filepath.Join(appDir, "config.json")
 	if *configFlag != "" {
 		configPath, err = filepath.Abs(*configFlag)
 		if err != nil {
@@ -75,13 +75,12 @@ func main() {
 			return
 		}
 	}
-	if err := ensureConfig(configPath); err != nil {
-		log.Printf("cannot create or load configuration: %v", err)
-		startupFailure(err)
-		return
-	}
 	cfg, err := LoadConfig(configPath)
 	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			log.Printf("configuration file %q is missing; create it or copy config.example.json to %q", configPath, filepath.Join(appDir, "config.example.json"))
+			return
+		}
 		log.Printf("invalid configuration: %v", err)
 		return
 	}

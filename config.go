@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -29,37 +28,6 @@ type Rule struct {
 	Recursive  bool     `json:"recursive"`
 
 	minAge time.Duration
-}
-
-func ensureConfig(path string) error {
-	if _, err := os.Stat(path); err == nil {
-		return nil
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return err
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return fmt.Errorf("resolve user home for example config: %w", err)
-	}
-	example := Config{
-		Cron: "*/15 * * * *",
-		Rules: []Rule{{
-			Name:       "cyberark-rdp",
-			Enabled:    true,
-			Folders:    []string{filepath.ToSlash(filepath.Join(home, "Downloads"))},
-			Extensions: []string{".rdp"},
-			MinAge:     "2h",
-			DeleteMode: "trash",
-		}},
-	}
-	data, err := json.MarshalIndent(example, "", "  ")
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(path, append(data, '\n'), 0600); err != nil {
-		return fmt.Errorf("write example config %s: %w", path, err)
-	}
-	return nil
 }
 
 func LoadConfig(path string) (*Config, error) {

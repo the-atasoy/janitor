@@ -1,0 +1,15 @@
+{
+  "cron": "*/15 * * * *",
+  "dryRun": false,
+  "rules": [
+    {
+      "name": "cyberark-rdp",
+      "enabled": true,
+      "folders": ["C:/Users/you/Downloads"],
+      "extensions": [".rdp"],
+      "minAge": "2h",
+      "deleteMode": "trash",
+      "recursive": false
+    }
+  ]
+}
